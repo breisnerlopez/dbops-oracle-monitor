@@ -1,0 +1,138 @@
+{
+  "interval_minutes": 5,
+  "persist_intervals_considered": 3,
+  "schedule_policy": {
+    "default_schedule_class": "gradual",
+    "role_defaults": {
+      "DBO": "business_hours_8x5",
+      "DBA": "24x7",
+      "COORDINADOR_TURNO": "24x7",
+      "JEFE_BD": "business_hours_8x5",
+      "GERENTE": "business_hours_8x5"
+    },
+    "schedule_classes": {
+      "fast_impact": {
+        "WARNING": "24x7",
+        "CRITICAL": "24x7"
+      },
+      "gradual": {
+        "WARNING": "business_hours_8x5",
+        "CRITICAL": "24x7"
+      }
+    }
+  },
+  "channel_policy": {
+    "email": "WARNING o informacion operativa",
+    "sms": "CRITICAL o WARNING persistente",
+    "call": "CRITICAL persistente, multi-nodo o impacto negocio"
+  },
+  "rules": [
+    {
+      "name": "warning_initial",
+      "when": {"severity": "WARNING", "warn_intervals_min": 1},
+      "notify": [
+        {
+          "role": "DBO",
+          "channels": ["email"],
+          "schedule_selector": "role_default",
+          "suppress_outside_schedule": true
+        }
+      ]
+    },
+    {
+      "name": "warning_persistent",
+      "when": {"severity": "WARNING", "warn_intervals_min": 3},
+      "notify": [
+        {
+          "role": "DBA",
+          "channels": ["email"],
+          "schedule_selector": "problem_class"
+        }
+      ]
+    },
+    {
+      "name": "warning_multi_node",
+      "when": {"severity": "WARNING", "warn_intervals_min": 2, "multi_node": true},
+      "notify": [
+        {
+          "role": "DBA",
+          "channels": ["sms", "email"],
+          "schedule_id": "24x7"
+        }
+      ]
+    },
+    {
+      "name": "critical_immediate",
+      "when": {"severity": "CRITICAL", "crit_intervals_min": 1},
+      "notify": [
+        {
+          "role": "DBA",
+          "channels": ["sms", "email"],
+          "schedule_id": "24x7"
+        }
+      ]
+    },
+    {
+      "name": "critical_persistent",
+      "when": {"severity": "CRITICAL", "crit_intervals_min": 2},
+      "notify": [
+        {
+          "role": "COORDINADOR_TURNO",
+          "channels": ["sms"],
+          "schedule_id": "24x7"
+        }
+      ]
+    },
+    {
+      "name": "critical_long",
+      "when": {"severity": "CRITICAL", "crit_intervals_min": 3},
+      "notify": [
+        {
+          "role": "JEFE_BD",
+          "channels": ["sms"],
+          "schedule_id": "24x7"
+        }
+      ]
+    },
+    {
+      "name": "business_impact",
+      "when": {"severity": "CRITICAL", "service_impact": true, "sla_risk": true},
+      "notify": [
+        {
+          "role": "GERENTE",
+          "channels": ["call"],
+          "schedule_id": "24x7"
+        }
+      ]
+    }
+  ],
+  "ticket_rules": [
+    {
+      "name": "ticket_critical_immediate",
+      "when": {"severity": "CRITICAL", "crit_intervals_min": 1},
+      "create_ticket": true,
+      "priority": "P1"
+    },
+    {
+      "name": "ticket_warning_persistent",
+      "when": {"severity": "WARNING", "warn_intervals_min": 3},
+      "create_ticket": true,
+      "priority": "P3"
+    },
+    {
+      "name": "ticket_warning_multi_node",
+      "when": {"severity": "WARNING", "multi_node": true},
+      "create_ticket": true,
+      "priority": "P2"
+    }
+  ],
+  "problem_overrides": {
+    "Log_File_Sync_ms": {"schedule_class": "fast_impact"},
+    "Row_Lock_Contention_ms": {"schedule_class": "fast_impact"},
+    "AAS_per_CPU": {"schedule_class": "fast_impact"},
+    "Resource_Usage_Pct": {"schedule_class": "fast_impact"},
+    "Blocking_Sessions": {"schedule_class": "fast_impact"},
+    "Hard_Parse_Pct": {"schedule_class": "gradual"},
+    "TEMP_Usage_Pct": {"schedule_class": "gradual"}
+  }
+}

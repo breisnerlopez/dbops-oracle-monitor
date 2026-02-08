@@ -1,0 +1,82 @@
+{
+  "version": "1.0",
+  "interval_minutes": 5,
+  "best_practices": {
+    "email": [
+      "Incluir resumen en el asunto y datos clave en el primer parrafo",
+      "Adjuntar contexto: problema, severidad, nodo, dimension y persistencia",
+      "Incluir accion sugerida y link a runbook si existe",
+      "Evitar adjuntos pesados; usar texto corto y claro"
+    ],
+    "sms": [
+      "Mensaje corto con impacto y accion inmediata",
+      "Incluir severidad, nodo y problema",
+      "Evitar mas de 160 caracteres si el gateway lo limita"
+    ],
+    "call": [
+      "Guion breve con impacto, alcance y proxima accion",
+      "Confirmar que la persona asumio el incidente",
+      "Definir proxima actualizacion y canal"
+    ]
+  },
+  "templates": [
+    {
+      "channel": "email",
+      "severity": "WARNING",
+      "role": "DBO",
+      "condition": "warn_intervals>=1",
+      "subject": "[ALERTA][{db_name}] {problem_type} en {inst_id}",
+      "body": "Se detecto alerta WARNING. Problema: {problem_type}. Nodo: {inst_id}. Dimension: {dimension}. Valor: {value} (umbral {threshold}). Persistencia: {warn_intervals}/{observed_intervals} intervalos. Detalle: {detail}.",
+      "example": "[ALERTA][CRM] AAS_per_CPU en 1. Valor 1.3 (umbral 1.1). Persistencia 1/3."
+    },
+    {
+      "channel": "sms",
+      "severity": "WARNING",
+      "role": "DBA",
+      "condition": "warn_intervals>=2",
+      "text": "ALERTA {db_name} {problem_type} nodo {inst_id} val {value} umbral {threshold} pers {warn_intervals}/{observed_intervals}",
+      "example": "ALERTA CRM Log_File_Sync_ms nodo 2 val 15 umbral 10 pers 2/3"
+    },
+    {
+      "channel": "email",
+      "severity": "CRITICAL",
+      "role": "DBA",
+      "condition": "crit_intervals>=1",
+      "subject": "[PROBLEMA][{db_name}] {problem_type} CRITICAL en {inst_id}",
+      "body": "CRITICAL detectado. Problema: {problem_type}. Nodo: {inst_id}. Dimension: {dimension}. Valor: {value} (umbral {threshold}). Persistencia: {crit_intervals}/{observed_intervals} intervalos. Multi nodo: {multi_node}. Detalle: {detail}.",
+      "example": "[PROBLEMA][CRM] Row_Lock_Contention_ms CRITICAL en 1. Valor 240 (umbral 200). Persistencia 1/3."
+    },
+    {
+      "channel": "sms",
+      "severity": "CRITICAL",
+      "role": "DBA",
+      "condition": "crit_intervals>=1",
+      "text": "PROBLEMA {db_name} {problem_type} CRIT nodo {inst_id} val {value} umbral {threshold}",
+      "example": "PROBLEMA CRM AAS_per_CPU CRIT nodo 1 val 1.8 umbral 1.5"
+    },
+    {
+      "channel": "call",
+      "severity": "CRITICAL",
+      "role": "COORDINADOR_TURNO",
+      "condition": "crit_intervals>=2 or multi_node=1",
+      "script": "Tenemos incidente CRITICAL {problem_type} en {db_name}. Nodos afectados: {nodes_with_issue}. Valor {value} umbral {threshold}. Persistencia {crit_intervals}/{observed_intervals}. Se requiere coordinacion y posible comunicacion a Jefe BD.",
+      "example": "Incidente CRITICAL Log_File_Sync_ms en CRM. Nodos afectados: 2. Persistencia 2/3."
+    },
+    {
+      "channel": "call",
+      "severity": "CRITICAL",
+      "role": "JEFE_BD",
+      "condition": "crit_intervals>=3 or incident_minutes>=30",
+      "script": "Incidente prolongado {problem_type} en {db_name}. Persistencia {crit_intervals}/{observed_intervals}. Impacto potencial en SLA. Se solicita decision de mitigacion.",
+      "example": "Incidente prolongado TEMP_Usage_Pct en CRM. Persistencia 3/3."
+    },
+    {
+      "channel": "call",
+      "severity": "CRITICAL",
+      "role": "GERENTE",
+      "condition": "service_impact=1 or sla_risk=1",
+      "script": "Incidente con impacto al negocio en {db_name}. Problema: {problem_type}. Estado: CRITICAL. Se requiere informacion y aprobacion si aplica.",
+      "example": "Incidente con impacto al negocio en CRM. Problema: AAS_per_CPU CRITICAL."
+    }
+  ]
+}

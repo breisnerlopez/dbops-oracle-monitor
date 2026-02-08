@@ -1,0 +1,23 @@
+flowchart TD
+  A[Scheduler/App cada 5 min] --> B[mon_collect.sql]
+  B --> C[(mon_sys_event_snap)]
+  B --> D[(mon_sysstat_snap)]
+  B --> E[(mon_point_snap)]
+  C --> F[mon_alerts.sql]
+  D --> F
+  E --> F
+  F --> G[Salida criterios: severidad, persistencia, multi_node]
+  G --> H[App de monitoreo]
+  H --> I[escalation_matrix.json]
+  H --> J[schedules.json]
+  H --> K[contactos_roles.json]
+  H --> L[notification_templates.json]
+  H --> M[Notificaciones: email/sms/call]
+  H --> N[Ticket ITSM]
+  R[Scheduler diario] --> S[mon_daily_report.sql]
+  S --> H
+  H --> T[Resumen diario por email]
+  P[Scheduler diario/semanal] --> Q[mon_purge.sql]
+  Q --> C
+  Q --> D
+  Q --> E

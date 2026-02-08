@@ -1,0 +1,23 @@
+{
+  "version": "1.0",
+  "timezone": "America/Lima",
+  "schedule": {
+    "run_time": "23:55",
+    "frequency": "daily"
+  },
+  "report_window": {
+    "days": 1,
+    "script": "mon_daily_report.sql"
+  },
+  "sections": [
+    "instance_status",
+    "kpi",
+    "incidents",
+    "top_waits"
+  ],
+  "delivery": {
+    "channel": "email",
+    "subject_prefix": "[Resumen diario]",
+    "roles": ["DBA", "COORDINADOR_TURNO"]
+  }
+}

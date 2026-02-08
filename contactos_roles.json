@@ -1,0 +1,138 @@
+{
+  "version": "1.0",
+  "channels": ["email", "sms", "call"],
+  "schedule_file": "schedules.json",
+  "notes": [
+    "Usar aliases de grupo para email",
+    "Telefonos en formato E.164",
+    "Mantener un unico contacto activo por rol y un backup"
+  ],
+  "required_fields": {
+    "email": ["address", "display_name", "timezone", "language"],
+    "sms": ["phone_e164", "country", "timezone"],
+    "call": ["phone_e164", "country", "timezone", "on_call_window", "backup_role"]
+  },
+  "contacts_by_role": {
+    "DBO": {
+      "default_schedule_id": "business_hours_8x5",
+      "email": [
+        {
+          "address": "dbo_oncall@example.com",
+          "display_name": "DBO On-Call",
+          "timezone": "America/Lima",
+          "language": "es"
+        }
+      ],
+      "sms": [],
+      "call": []
+    },
+    "DBA": {
+      "default_schedule_id": "24x7",
+      "email": [
+        {
+          "address": "dba_oncall@example.com",
+          "display_name": "DBA On-Call",
+          "timezone": "America/Lima",
+          "language": "es"
+        }
+      ],
+      "sms": [
+        {
+          "phone_e164": "+00000000000",
+          "country": "PE",
+          "timezone": "America/Lima"
+        }
+      ],
+      "call": [
+        {
+          "phone_e164": "+00000000000",
+          "country": "PE",
+          "timezone": "America/Lima",
+          "on_call_window": "24x7",
+          "backup_role": "COORDINADOR_TURNO"
+        }
+      ]
+    },
+    "COORDINADOR_TURNO": {
+      "default_schedule_id": "24x7",
+      "email": [
+        {
+          "address": "coord_turno@example.com",
+          "display_name": "Coordinador de Turno",
+          "timezone": "America/Lima",
+          "language": "es"
+        }
+      ],
+      "sms": [
+        {
+          "phone_e164": "+00000000000",
+          "country": "PE",
+          "timezone": "America/Lima"
+        }
+      ],
+      "call": [
+        {
+          "phone_e164": "+00000000000",
+          "country": "PE",
+          "timezone": "America/Lima",
+          "on_call_window": "24x7",
+          "backup_role": "JEFE_BD"
+        }
+      ]
+    },
+    "JEFE_BD": {
+      "default_schedule_id": "business_hours_8x5",
+      "email": [
+        {
+          "address": "jefe_bd@example.com",
+          "display_name": "Jefe de Base de Datos",
+          "timezone": "America/Lima",
+          "language": "es"
+        }
+      ],
+      "sms": [
+        {
+          "phone_e164": "+00000000000",
+          "country": "PE",
+          "timezone": "America/Lima"
+        }
+      ],
+      "call": [
+        {
+          "phone_e164": "+00000000000",
+          "country": "PE",
+          "timezone": "America/Lima",
+          "on_call_window": "24x7",
+          "backup_role": "GERENTE"
+        }
+      ]
+    },
+    "GERENTE": {
+      "default_schedule_id": "business_hours_8x5",
+      "email": [
+        {
+          "address": "gerente@example.com",
+          "display_name": "Gerente",
+          "timezone": "America/Lima",
+          "language": "es"
+        }
+      ],
+      "sms": [
+        {
+          "phone_e164": "+00000000000",
+          "country": "PE",
+          "timezone": "America/Lima"
+        }
+      ],
+      "call": [
+        {
+          "phone_e164": "+00000000000",
+          "country": "PE",
+          "timezone": "America/Lima",
+          "on_call_window": "24x7",
+          "backup_role": "COORDINADOR_TURNO"
+        }
+      ]
+    }
+  }
+}

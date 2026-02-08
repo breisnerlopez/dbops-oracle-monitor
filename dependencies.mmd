@@ -1,0 +1,88 @@
+flowchart LR
+  subgraph DB[Oracle 19c RAC]
+    GV[GV$ views]
+    SE[(mon_sys_event_snap)]
+    SS[(mon_sysstat_snap)]
+    SP[(mon_point_snap)]
+  end
+
+  subgraph Scripts[SQL scripts]
+    S1[mon_setup.sql]
+    S2[mon_collect.sql]
+    S3[mon_alerts.sql]
+    S4[mon_purge.sql]
+    S5[mon_daily_report.sql]
+  end
+
+  subgraph Config[JSON config]
+    J1[escalation_matrix.json]
+    J2[schedules.json]
+    J3[contactos_roles.json]
+    J4[notification_templates.json]
+    J5[daily_summary_config.json]
+  end
+
+  subgraph App[App de monitoreo]
+    A1[Scheduler 5 min]
+    A2[Parser salida mon_alerts.sql]
+    A3[Reglas de escalamiento]
+    A4[Resolver horarios y contactos]
+    A5[Enviar notificaciones]
+    A6[Crear ticket ITSM]
+  end
+
+  subgraph Docs[Documentacion]
+    D1[DOCUMENTACION_MONITOREO.md]
+    D2[monitoring_flow.mmd]
+  end
+
+  S1 --> SE
+  S1 --> SS
+  S1 --> SP
+
+  GV --> S2
+  S2 --> SE
+  S2 --> SS
+  S2 --> SP
+
+  SE --> S3
+  SS --> S3
+  SP --> S3
+
+  S4 --> SE
+  S4 --> SS
+  S4 --> SP
+
+  A1 --> S2
+  A1 --> S3
+  A1 --> S4
+  A1 --> S5
+
+  S3 --> A2
+  S5 --> A2
+  A2 --> A3
+  A3 --> J1
+  A3 --> J2
+  A3 --> J3
+  A3 --> J4
+  A3 --> J5
+  A3 --> A4
+  A4 --> A5
+  A4 --> A6
+
+  J1 --> A3
+  J2 --> A4
+  J3 --> A4
+  J4 --> A5
+  J5 --> A5
+
+  D1 --> S1
+  D1 --> S2
+  D1 --> S3
+  D1 --> S4
+  D1 --> J1
+  D1 --> J2
+  D1 --> J3
+  D1 --> J4
+  D1 --> J5
+  D1 --> D2

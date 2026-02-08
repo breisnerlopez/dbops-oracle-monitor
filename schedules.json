@@ -1,0 +1,32 @@
+{
+  "version": "1.0",
+  "default_timezone": "America/Lima",
+  "holiday_policy": "ignore",
+  "schedules": {
+    "24x7": {
+      "type": "always"
+    },
+    "business_hours_8x5": {
+      "type": "weekly",
+      "timezone": "America/Lima",
+      "days": ["Mon", "Tue", "Wed", "Thu", "Fri"],
+      "start": "08:00",
+      "end": "18:00"
+    },
+    "after_hours_8x5": {
+      "type": "weekly",
+      "timezone": "America/Lima",
+      "days": ["Mon", "Tue", "Wed", "Thu", "Fri"],
+      "start": "18:00",
+      "end": "08:00",
+      "wraps": true
+    },
+    "weekend": {
+      "type": "weekly",
+      "timezone": "America/Lima",
+      "days": ["Sat", "Sun"],
+      "start": "00:00",
+      "end": "23:59"
+    }
+  }
+}

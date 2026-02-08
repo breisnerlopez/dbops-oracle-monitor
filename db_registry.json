@@ -1,0 +1,21 @@
+{
+  "version": "1.0",
+  "default_profile": "medium",
+  "profiles_path": "profiles",
+  "databases": [
+    {
+      "db_name": "CRM",
+      "db_unique_name": "CRMPRD",
+      "environment": "prod",
+      "profile": "medium",
+      "timezone": "America/Lima"
+    },
+    {
+      "db_name": "BI",
+      "db_unique_name": "BIPRD",
+      "environment": "prod",
+      "profile": "low",
+      "timezone": "America/Lima"
+    }
+  ]
+}
